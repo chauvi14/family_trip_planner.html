@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="가족여행">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ffeef6">
+<title>우리 가족 여행 플래너 🌸</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --pink: #ffd6e8;
+  --peach: #ffecd2;
+  --mint: #d4f1f4;
+  --yellow: #fff3cd;
+  --lavender: #ede9ff;
+  --purple: #D4537E;
+  --teal: #0F6E56;
+  --amber: #854F0B;
+  --text: #2c1f1f;
+  --text-muted: #9a8a8a;
+  --text-hint: #c0b0b0;
+  --bg: #fdf8ff;
+  --card: #ffffff;
+  --border: rgba(180,120,150,0.15);
+  --nav-h: 64px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { height: 100%; }
+body {
+  font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--bg);
+  height: 100%;
+  overflow: hidden;
+}
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-width: 430px;
+  margin: 0 auto;
+  position: relative;
+}
+.screen {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 0 14px calc(var(--nav-h) + env(safe-area-inset-bottom) + 8px);
+}
+.screen::-webkit-scrollbar { display: none; }
+
+/* NAV */
+.bnav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 430px;
+  height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  z-index: 100;
+}
+.nb {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 10px;
+  color: var(--text-hint);
+  transition: color 0.2s;
+  padding: 0;
+  min-height: 44px;
+}
+.nb .ni { font-size: 22px; line-height: 1; }
+.nb.on { color: var(--purple); }
+.nb-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--purple); opacity: 0; transition: opacity 0.2s; }
+.nb.on .nb-dot { opacity: 1; }
+
+/* PAGES */
+.page { display: none; padding-top: 16px; }
+.page.on { display: block; }
+
+/* HERO */
+.hero {
+  background: #ffeef6;
+  border-radius: 20px;
+  padding: 20px;
+  margin-bottom: 12px;
+  position: relative;
+  overflow: hidden;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  top: -30px; right: -30px;
+  width: 110px; height: 110px;
+  background: rgba(255,255,255,0.3);
+  border-radius: 50%;
+}
+.hero-em { font-size: 36px; display: block; margin-bottom: 6px; }
+.hero-title { font-size: 22px; font-weight: 700; color: #72243E; line-height: 1.2; }
+.hero-sub { font-size: 12px; color: #993556; margin-top: 4px; line-height: 1.6; }
+.hero-chips { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+.chip { background: rgba(255,255,255,0.65); border-radius: 20px; padding: 3px 10px; font-size: 11px; font-weight: 500; color: #72243E; }
+.edit-link { background: none; border: none; font-size: 11px; color: #D4537E; cursor: pointer; padding: 0; margin-top: 6px; display: inline-flex; align-items: center; gap: 3px; min-height: 32px; }
+
+/* CARDS */
+.card {
+  background: var(--card);
+  border-radius: 18px;
+  padding: 14px;
+  margin-bottom: 10px;
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 8px rgba(180,100,130,0.06);
+}
+.ch { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.ci { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.ct { font-size: 14px; font-weight: 700; flex: 1; }
+.add-btn {
+  background: #fdf0f5;
+  border: 1px solid #f0c0d4;
+  border-radius: 10px;
+  padding: 5px 12px;
+  font-size: 12px;
+  color: var(--purple);
+  cursor: pointer;
+  font-family: 'Noto Sans KR', sans-serif;
+  min-height: 32px;
+}
+
+/* TIP */
+.tip {
+  background: #fdf4ff;
+  border-left: 3px solid #e890b0;
+  border-radius: 0 8px 8px 0;
+  padding: 8px 10px;
+  font-size: 12px;
+  color: #8a5070;
+  margin-bottom: 10px;
+  line-height: 1.7;
+}
+
+/* TIMELINE */
+.tl-row { display: flex; gap: 8px; padding-bottom: 12px; }
+.tl-row:last-child { padding-bottom: 0; }
+.tl-left { display: flex; flex-direction: column; align-items: center; min-width: 40px; }
+.tl-time { font-size: 11px; font-weight: 700; color: #D4537E; white-space: nowrap; }
+.tl-dot { width: 10px; height: 10px; border-radius: 50%; margin: 4px 0 2px; flex-shrink: 0; }
+.tl-line { width: 2px; background: #fce0ec; flex: 1; min-height: 12px; }
+.tl-name { font-size: 13px; font-weight: 600; color: var(--text); }
+.tl-note { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.del-x { background: none; border: none; color: #f0b0c0; cursor: pointer; font-size: 18px; padding: 0 2px; flex-shrink: 0; line-height: 1; min-width: 28px; min-height: 28px; display: flex; align-items: center; justify-content: center; }
+
+/* FAM */
+.fam-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fam-cell { background: #fdf8ff; border: 1px solid #ede0f5; border-radius: 12px; padding: 10px; }
+.fam-who { font-size: 11px; font-weight: 700; color: #D4537E; margin-bottom: 3px; }
+.fam-pt { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+/* FOOD */
+.food-row { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px dashed #fce0ec; }
+.food-row:last-child { border-bottom: none; }
+.food-em { font-size: 22px; width: 32px; text-align: center; flex-shrink: 0; }
+.food-name { font-size: 13px; font-weight: 600; color: var(--text); }
+.food-desc { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+.food-tag { font-size: 10px; background: #ffeef6; color: #993556; border-radius: 6px; padding: 3px 8px; font-weight: 600; white-space: nowrap; flex-shrink: 0; }
+
+/* MOVE */
+.move-row { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-bottom: 1px dashed #d0f0ee; }
+.move-row:last-child { border-bottom: none; }
+.move-pl { font-size: 12px; font-weight: 600; color: var(--text); }
+.move-arr { font-size: 14px; color: #5bc8c8; flex: 1; text-align: center; }
+.move-badge { font-size: 11px; background: #e0f5f0; color: #0F6E56; border-radius: 6px; padding: 3px 8px; font-weight: 500; white-space: nowrap; }
+
+/* REST */
+.rest-item { display: flex; align-items: center; gap: 10px; background: #fffbf0; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+.rest-item:last-child { margin-bottom: 0; }
+.rest-em { font-size: 22px; flex-shrink: 0; }
+.rest-time { font-size: 12px; font-weight: 700; color: var(--amber); }
+.rest-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+/* CHECKLIST */
+.prog-wrap { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.prog-bar { flex: 1; height: 7px; background: #fce0ec; border-radius: 10px; overflow: hidden; }
+.prog-fill { height: 100%; background: #D4537E; border-radius: 10px; transition: width 0.4s ease; }
+.prog-txt { font-size: 12px; font-weight: 700; color: #D4537E; min-width: 32px; text-align: right; }
+.ck-row { display: flex; align-items: center; gap: 8px; padding: 9px 10px; background: #fdf8ff; border-radius: 11px; margin-bottom: 6px; cursor: pointer; user-select: none; -webkit-user-select: none; min-height: 44px; }
+.ck-box { width: 22px; height: 22px; border-radius: 7px; border: 2px solid #e0b8d0; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 12px; font-weight: 700; transition: all 0.2s; }
+.ck-box.done { background: #D4537E; border-color: #D4537E; color: white; }
+.ck-label { font-size: 13px; flex: 1; transition: all 0.2s; }
+.ck-label.done { text-decoration: line-through; color: var(--text-hint); }
+
+/* EDIT PAGE */
+.back-btn { display: flex; align-items: center; gap: 6px; background: none; border: none; color: var(--text-muted); font-family: 'Noto Sans KR', sans-serif; font-size: 13px; cursor: pointer; padding: 0; margin-bottom: 14px; min-height: 44px; }
+.ef-label { font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 5px; display: block; letter-spacing: 0.3px; }
+.ef-input { width: 100%; padding: 11px 13px; background: #fdf8ff; border: 1.5px solid #f0d0e0; border-radius: 12px; font-family: 'Noto Sans KR', sans-serif; font-size: 13px; color: var(--text); outline: none; transition: border-color 0.2s; margin-bottom: 10px; }
+.ef-input:focus { border-color: #D4537E; }
+.save-ok { width: 100%; padding: 14px; background: #D4537E; color: white; border: none; border-radius: 14px; font-family: 'Noto Sans KR', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 6px; min-height: 52px; }
+.ef-fam-row { display: flex; gap: 6px; margin-bottom: 6px; }
+.ef-fam-row .ef-input { margin-bottom: 0; }
+
+/* MODAL */
+.modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 200; align-items: flex-end; justify-content: center; }
+.modal-bg.open { display: flex; }
+.modal { background: var(--bg); border-radius: 24px 24px 0 0; padding: 20px 16px; padding-bottom: calc(20px + env(safe-area-inset-bottom)); width: 100%; max-width: 430px; animation: slideUp 0.28s ease; }
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal-title { font-size: 15px; font-weight: 700; text-align: center; margin-bottom: 14px; }
+.mi { width: 100%; padding: 11px 13px; background: white; border: 1.5px solid #f0d0e0; border-radius: 12px; font-family: 'Noto Sans KR', sans-serif; font-size: 13px; color: var(--text); outline: none; display: block; margin-bottom: 8px; }
+.mi:last-child { margin-bottom: 0; }
+.mi:focus { border-color: #D4537E; }
+.mi-row { display: flex; gap: 8px; margin-bottom: 8px; }
+.mi-row .mi { margin-bottom: 0; flex: 1; }
+.mbtns { display: flex; gap: 8px; margin-top: 12px; }
+.mbtn { flex: 1; padding: 13px; border: 1.5px solid #f0d0e0; border-radius: 12px; font-family: 'Noto Sans KR', sans-serif; font-size: 13px; cursor: pointer; background: white; color: var(--text); min-height: 48px; }
+.mbtn.ok { background: #D4537E; border-color: #D4537E; color: white; flex: 2; font-weight: 700; }
+
+/* TOAST */
+.toast-area { position: fixed; top: env(safe-area-inset-top, 0); top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 999; pointer-events: none; }
+.toast { background: rgba(44,20,30,0.88); color: white; padding: 9px 18px; border-radius: 20px; font-size: 13px; font-weight: 500; white-space: nowrap; opacity: 0; transform: translateY(-8px); transition: opacity 0.25s, transform 0.25s; }
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* EMPTY */
+.empty { text-align: center; padding: 28px 16px; color: var(--text-hint); font-size: 13px; line-height: 1.7; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="screen" id="screen">
+
+    <div class="page on" id="pg-home">
+      <div class="hero">
+        <span class="hero-em">🌸</span>
+        <div class="hero-title" id="h-title">경주 가족 힐링 여행</div>
+        <div class="hero-sub" id="h-tip">이동은 짧게, 쉬는 시간은 충분히 넣었어요</div>
+        <div class="hero-chips">
+          <span class="chip" id="h-date">📅 2025년 6월 7일</span>
+          <span class="chip" id="h-who">👨‍👩‍👧 4명</span>
+        </div>
+        <button class="edit-link" id="edit-link-btn">✏️ 편집</button>
+      </div>
+      <div class="card">
+        <div class="ch">
+          <div class="ci" style="background:#ffeef6">🗓️</div>
+          <div class="ct">오늘의 일정</div>
+          <button class="add-btn" id="add-sched-btn">+ 추가</button>
+        </div>
+        <div class="tip" id="home-tip">이동은 짧게, 쉬는 시간은 충분히 넣었어요 🌿</div>
+        <div id="tl-list"></div>
+      </div>
+      <div class="card">
+        <div class="ch">
+          <div class="ci" style="background:#ede9ff">👨‍👩‍👧</div>
+          <div class="ct">가족별 포인트</div>
+        </div>
+        <div class="fam-grid" id="fam-grid"></div>
+      </div>
+    </div>
+
+    <div class="page" id="pg-food">
+      <div class="card">
+        <div class="ch">
+          <div class="ci" style="background:#ffeef6">🍽️</div>
+          <div class="ct">맛집 & 간식</div>
+          <button class="add-btn" id="add-food-btn">+ 추가</button>
+        </div>
+        <div id="food-list"></div>
+      </div>
+      <div class="card">
+        <div class="ch">
+          <div class="ci" style="background:#d4f1f4">🚗</div>
+          <div class="ct">이동 정보</div>
+          <button class="add-btn" id="add-move-btn">+ 추가</button>
+        </div>
+        <div id="move-list"></div>
+      </div>
+    </div>
+
+    <div class="page" id="pg-rest">
+      <div class="card">
+        <div class="ch">
+          <div class="ci" style="background:#fff3cd">☁️</div>
+          <div class="ct">쉬는 시간</div>
+          <button class="add-btn" id="add-rest-btn">+ 추가</button>
+        </div>
+        <div id="rest-list"></div>
+      </div>
+    </div>
+
+    <div class="page" id="pg-pack">
+      <div class="card">
+        <div class="ch">
+          <div class="ci" style="background:#ede9ff">🎒</div>
+          <div class="ct">준비물</div>
+          <button class="add-btn" id="add-ck-btn">+ 추가</button>
+        </div>
+        <div class="prog-wrap">
+          <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+          <span class="prog-txt" id="prog-txt">0%</span>
+        </div>
+        <div id="ck-list"></div>
+      </div>
+    </div>
+
+    <div class="page" id="pg-edit">
+      <div class="card">
+        <button class="back-btn" id="back-btn">← 돌아가기</button>
+        <label class="ef-label">여행 이름</label>
+        <input class="ef-input" id="ef-title" placeholder="경주 가족 힐링 여행">
+        <label class="ef-label">날짜</label>
+        <input class="ef-input" id="ef-date" placeholder="2025년 6월 7일">
+        <label class="ef-label">인원</label>
+        <input class="ef-input" id="ef-who" placeholder="4명">
+        <label class="ef-label">한 줄 소개</label>
+        <input class="ef-input" id="ef-tip" placeholder="오늘의 여행 메모">
+        <label class="ef-label" style="margin-top:4px">가족 구성원</label>
+        <div id="ef-fam"></div>
+        <button class="save-ok" id="save-btn">저장하기 ✨</button>
+      </div>
+    </div>
+
+  </div>
+
+  <nav class="bnav">
+    <button class="nb on" data-pg="home">
+      <span class="ni">🏠</span><span>홈</span><div class="nb-dot"></div>
+    </button>
+    <button class="nb" data-pg="food">
+      <span class="ni">🍜</span><span>맛집</span><div class="nb-dot"></div>
+    </button>
+    <button class="nb" data-pg="rest">
+      <span class="ni">☁️</span><span>휴식</span><div class="nb-dot"></div>
+    </button>
+    <button class="nb" data-pg="pack">
+      <span class="ni">🎒</span><span>준비물</span><div class="nb-dot"></div>
+    </button>
+  </nav>
+</div>
+
+<div class="modal-bg" id="modal-bg">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">추가</div>
+    <div id="modal-body"></div>
+    <div class="mbtns">
+      <button class="mbtn" id="modal-cancel">취소</button>
+      <button class="mbtn ok" id="modal-ok">추가하기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-area"><div class="toast" id="toast"></div></div>
+
+<script>
+var D = {
+  title: "경주 가족 힐링 여행",
+  date: "2025년 6월 7일",
+  who: "4명",
+  tip: "이동은 짧게, 쉬는 시간은 충분히 넣었어요 🌿",
+  family: [
+    {who:"👧 리안이", pt:"뛰어놀기, 아이스크림"},
+    {who:"👦 준서", pt:"역사 탐험, 사진 찍기"},
+    {who:"👩 엄마", pt:"카페 여유, 예쁜 풍경"},
+    {who:"👨 아빠", pt:"드라이브, 맛집"}
+  ],
+  sched: [
+    {time:"09:00", name:"🚗 경주로 출발!", note:"차 안에서 간식 먹으며 go~", dot:"#ED93B1"},
+    {time:"10:30", name:"🏛️ 불국사 도착", note:"역사 탐험 시작! 돌계단 세어봐요", dot:"#AFA9EC"},
+    {time:"12:00", name:"🍜 점심 먹기", note:"맛집 골목에서 따뜻한 한 끼", dot:"#ED93B1"},
+    {time:"13:30", name:"😴 카페 쉬기", note:"어른들은 커피, 아이들은 주스!", dot:"#9FE1CB"},
+    {time:"14:30", name:"🌿 첨성대 산책", note:"넓은 잔디밭에서 뛰어놀기", dot:"#AFA9EC"},
+    {time:"16:30", name:"🍦 간식 타임!", note:"경주빵 & 아이스크림 필수", dot:"#FAC775"},
+    {time:"17:30", name:"🏠 집으로 출발", note:"즐거운 추억 가득 안고 귀가!", dot:"#ED93B1"}
+  ],
+  food: [
+    {em:"🍜", name:"경주콩국수 골목", desc:"시원하고 고소한 콩국수", tag:"점심"},
+    {em:"🥐", name:"황리단길 카페", desc:"분위기 좋은 카페", tag:"카페"},
+    {em:"🍞", name:"경주빵 본점", desc:"달콤한 팥 가득 명물!", tag:"간식"},
+    {em:"🍦", name:"첨성대 앞 아이스크림", desc:"산책 후 시원하게", tag:"간식"}
+  ],
+  moves: [
+    {from:"집", to:"불국사", time:"약 1시간 30분"},
+    {from:"불국사", to:"점심 골목", time:"약 10분"},
+    {from:"점심", to:"첨성대", time:"약 5분"},
+    {from:"첨성대", to:"집", time:"약 1시간 30분"}
+  ],
+  rest: [
+    {em:"☕", time:"13:30 — 14:30", desc:"황리단길 카페에서 여유롭게 (1시간)"},
+    {em:"🌿", time:"15:30 전후", desc:"공원 잔디밭 자유 시간 (30분)"},
+    {em:"🚗", time:"귀가 중", desc:"음악 들으며 힐링 드라이브"}
+  ],
+  checks: [
+    {em:"☀️", label:"선크림", done:false},
+    {em:"💧", label:"물병 & 간식", done:false},
+    {em:"📱", label:"카메라 / 핸드폰", done:false},
+    {em:"👟", label:"편한 운동화", done:false},
+    {em:"🧢", label:"모자 & 선글라스", done:false},
+    {em:"💊", label:"상비약 (진통제, 밴드)", done:false},
+    {em:"💳", label:"현금 & 카드", done:false}
+  ]
+};
+
+var prevPg = "home";
+var curPg = "home";
+var modalCb = null;
+var toastTimer = null;
+
+function save() {
+  try { localStorage.setItem("tripData", JSON.stringify(D)); } catch(e) {}
+}
+function load() {
+  try {
+    var s = localStorage.getItem("tripData");
+    if (s) D = JSON.parse(s);
+  } catch(e) {}
+}
+
+function rAll() { rHero(); rTl(); rFam(); rFood(); rMoves(); rRest(); rChecks(); }
+
+function rHero() {
+  document.getElementById("h-title").textContent = D.title;
+  document.getElementById("h-tip").textContent = D.tip;
+  document.getElementById("h-date").textContent = "📅 " + D.date;
+  document.getElementById("h-who").textContent = "👨‍👩‍👧 " + D.who;
+  document.getElementById("home-tip").textContent = D.tip;
+}
+
+function rTl() {
+  var el = document.getElementById("tl-list");
+  if (!D.sched.length) { el.innerHTML = '<div class="empty">+ 추가를 눌러 일정을 만들어요!</div>'; return; }
+  var h = "";
+  for (var i = 0; i < D.sched.length; i++) {
+    var s = D.sched[i];
+    h += '<div class="tl-row">';
+    h += '<div class="tl-left"><span class="tl-time">' + s.time + '</span>';
+    h += '<div class="tl-dot" style="background:' + s.dot + '"></div>';
+    if (i < D.sched.length - 1) h += '<div class="tl-line"></div>';
+    h += '</div>';
+    h += '<div style="flex:1;padding-top:1px"><div class="tl-name">' + s.name + '</div><div class="tl-note">' + s.note + '</div></div>';
+    h += '<button class="del-x" data-type="sched" data-i="' + i + '">×</button>';
+    h += '</div>';
+  }
+  el.innerHTML = h;
+}
+
+function rFam() {
+  var el = document.getElementById("fam-grid");
+  var h = "";
+  for (var i = 0; i < D.family.length; i++) {
+    h += '<div class="fam-cell"><div class="fam-who">' + D.family[i].who + '</div><div class="fam-pt">' + D.family[i].pt + '</div></div>';
+  }
+  el.innerHTML = h;
+}
+
+function rFood() {
+  var el = document.getElementById("food-list");
+  if (!D.food.length) { el.innerHTML = '<div class="empty">맛집을 추가해보세요!</div>'; return; }
+  var h = "";
+  for (var i = 0; i < D.food.length; i++) {
+    var f = D.food[i];
+    h += '<div class="food-row"><span class="food-em">' + f.em + '</span>';
+    h += '<div style="flex:1"><div class="food-name">' + f.name + '</div><div class="food-desc">' + f.desc + '</div></div>';
+    h += '<span class="food-tag">' + f.tag + '</span>';
+    h += '<button class="del-x" data-type="food" data-i="' + i + '">×</button></div>';
+  }
+  el.innerHTML = h;
+}
+
+function rMoves() {
+  var el = document.getElementById("move-list");
+  if (!D.moves.length) { el.innerHTML = '<div class="empty">이동 정보를 추가해보세요!</div>'; return; }
+  var h = "";
+  for (var i = 0; i < D.moves.length; i++) {
+    var m = D.moves[i];
+    h += '<div class="move-row"><span class="move-pl">' + m.from + '</span>';
+    h += '<span class="move-arr">→</span><span class="move-pl">' + m.to + '</span>';
+    h += '<span class="move-badge">' + m.time + '</span>';
+    h += '<button class="del-x" data-type="move" data-i="' + i + '">×</button></div>';
+  }
+  el.innerHTML = h;
+}
+
+function rRest() {
+  var el = document.getElementById("rest-list");
+  if (!D.rest.length) { el.innerHTML = '<div class="empty">쉬는 시간을 추가해보세요!</div>'; return; }
+  var h = "";
+  for (var i = 0; i < D.rest.length; i++) {
+    var r = D.rest[i];
+    h += '<div class="rest-item"><span class="rest-em">' + r.em + '</span>';
+    h += '<div style="flex:1"><div class="rest-time">' + r.time + '</div><div class="rest-desc">' + r.desc + '</div></div>';
+    h += '<button class="del-x" data-type="rest" data-i="' + i + '">×</button></div>';
+  }
+  el.innerHTML = h;
+}
+
+function rChecks() {
+  var done = 0;
+  for (var i = 0; i < D.checks.length; i++) { if (D.checks[i].done) done++; }
+  var total = D.checks.length;
+  var pct = total ? Math.round(done / total * 100) : 0;
+  document.getElementById("prog-fill").style.width = pct + "%";
+  document.getElementById("prog-txt").textContent = pct + "%";
+  var el = document.getElementById("ck-list");
+  if (!total) { el.innerHTML = '<div class="empty">준비물을 추가해보세요!</div>'; return; }
+  var h = "";
+  for (var i = 0; i < D.checks.length; i++) {
+    var c = D.checks[i];
+    h += '<div class="ck-row" data-ck="' + i + '">';
+    h += '<div class="ck-box' + (c.done ? ' done' : '') + '">' + (c.done ? '✓' : '') + '</div>';
+    h += '<span class="ck-label' + (c.done ? ' done' : '') + '">' + c.em + ' ' + c.label + '</span>';
+    h += '<button class="del-x" data-type="check" data-i="' + i + '">×</button>';
+    h += '</div>';
+  }
+  el.innerHTML = h;
+}
+
+function goPage(id) {
+  document.querySelectorAll(".page").forEach(function(p) { p.classList.remove("on"); });
+  document.getElementById("pg-" + id).classList.add("on");
+  document.querySelectorAll(".nb").forEach(function(b) {
+    b.classList.toggle("on", b.getAttribute("data-pg") === id);
+  });
+  curPg = id;
+  document.getElementById("screen").scrollTop = 0;
+}
+
+function showToast(msg) {
+  var t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function() { t.classList.remove("show"); }, 2200);
+}
+
+function openModal(title, bodyHtml, cb) {
+  document.getElementById("modal-title").textContent = title;
+  document.getElementById("modal-body").innerHTML = bodyHtml;
+  document.getElementById("modal-bg").classList.add("open");
+  modalCb = cb;
+  var first = document.querySelector("#modal-body input");
+  if (first) setTimeout(function() { first.focus(); }, 300);
+}
+
+function closeModal() {
+  document.getElementById("modal-bg").classList.remove("open");
+  modalCb = null;
+}
+
+document.getElementById("modal-cancel").addEventListener("click", closeModal);
+document.getElementById("modal-bg").addEventListener("click", function(e) { if (e.target === this) closeModal(); });
+document.getElementById("modal-ok").addEventListener("click", function() { if (modalCb) modalCb(); });
+
+document.querySelectorAll(".nb").forEach(function(b) {
+  b.addEventListener("click", function() { goPage(this.getAttribute("data-pg")); });
+});
+
+document.getElementById("edit-link-btn").addEventListener("click", function() {
+  prevPg = curPg;
+  document.getElementById("ef-title").value = D.title;
+  document.getElementById("ef-date").value = D.date;
+  document.getElementById("ef-who").value = D.who;
+  document.getElementById("ef-tip").value = D.tip;
+  var h = "";
+  for (var i = 0; i < D.family.length; i++) {
+    h += '<div class="ef-fam-row">';
+    h += '<input class="ef-input" id="ef-fw' + i + '" value="' + D.family[i].who + '" style="width:90px;flex-shrink:0">';
+    h += '<input class="ef-input" id="ef-fp' + i + '" value="' + D.family[i].pt + '">';
+    h += '</div>';
+  }
+  document.getElementById("ef-fam").innerHTML = h;
+  document.querySelectorAll(".nb").forEach(function(b) { b.classList.remove("on"); });
+  document.querySelectorAll(".page").forEach(function(p) { p.classList.remove("on"); });
+  document.getElementById("pg-edit").classList.add("on");
+  document.getElementById("screen").scrollTop = 0;
+});
+
+document.getElementById("back-btn").addEventListener("click", function() { goPage(prevPg || "home"); });
+
+document.getElementById("save-btn").addEventListener("click", function() {
+  D.title = document.getElementById("ef-title").value || D.title;
+  D.date = document.getElementById("ef-date").value || D.date;
+  D.who = document.getElementById("ef-who").value || D.who;
+  D.tip = document.getElementById("ef-tip").value || D.tip;
+  for (var i = 0; i < D.family.length; i++) {
+    var w = document.getElementById("ef-fw" + i);
+    var p = document.getElementById("ef-fp" + i);
+    if (w) D.family[i].who = w.value;
+    if (p) D.family[i].pt = p.value;
+  }
+  save(); rAll();
+  goPage(prevPg || "home");
+  showToast("저장됐어요 ✨");
+});
+
+document.getElementById("add-sched-btn").addEventListener("click", function() {
+  openModal("일정 추가 🗓️",
+    '<div class="mi-row"><input class="mi" id="m-time" placeholder="시간 (예: 10:00)" style="width:90px;flex-shrink:0"><input class="mi" id="m-name" placeholder="일정 이름 (예: 🏛️ 불국사)"></div><input class="mi" id="m-note" placeholder="메모 (선택)">',
+    function() {
+      var t = document.getElementById("m-time").value.trim();
+      var n = document.getElementById("m-name").value.trim();
+      if (!t || !n) { showToast("시간과 이름을 입력해주세요!"); return; }
+      var dots = ["#ED93B1","#AFA9EC","#9FE1CB","#FAC775","#F0997B"];
+      D.sched.push({time:t, name:n, note:document.getElementById("m-note").value.trim(), dot:dots[D.sched.length % dots.length]});
+      D.sched.sort(function(a,b) { return a.time.localeCompare(b.time); });
+      save(); rTl(); closeModal(); showToast("일정 추가됐어요! 🗓️");
+    }
+  );
+});
+
+document.getElementById("add-food-btn").addEventListener("click", function() {
+  openModal("맛집 추가 🍜",
+    '<div class="mi-row"><input class="mi" id="m-fem" placeholder="🍜" style="width:50px;flex-shrink:0;text-align:center"><input class="mi" id="m-fname" placeholder="음식점 이름"></div><input class="mi" id="m-fdesc" placeholder="설명 (선택)" style="margin-bottom:8px"><input class="mi" id="m-ftag" placeholder="태그 (점심/카페/간식)">',
+    function() {
+      var name = document.getElementById("m-fname").value.trim();
+      if (!name) { showToast("이름을 입력해주세요!"); return; }
+      D.food.push({em:document.getElementById("m-fem").value.trim() || "🍴", name:name, desc:document.getElementById("m-fdesc").value.trim(), tag:document.getElementById("m-ftag").value.trim() || "맛집"});
+      save(); rFood(); closeModal(); showToast("맛집 추가됐어요! 🍜");
+    }
+  );
+});
+
+document.getElementById("add-move-btn").addEventListener("click", function() {
+  openModal("이동 추가 🚗",
+    '<div class="mi-row"><input class="mi" id="m-from" placeholder="출발지"><span style="align-self:center;padding:0 4px;font-size:16px;color:#5bc8c8">→</span><input class="mi" id="m-to" placeholder="도착지"></div><input class="mi" id="m-mtime" placeholder="소요 시간 (예: 약 10분)">',
+    function() {
+      var from = document.getElementById("m-from").value.trim();
+      var to = document.getElementById("m-to").value.trim();
+      if (!from || !to) { showToast("출발지와 도착지를 입력해주세요!"); return; }
+      D.moves.push({from:from, to:to, time:document.getElementById("m-mtime").value.trim() || "미정"});
+      save(); rMoves(); closeModal(); showToast("이동 정보 추가됐어요! 🚗");
+    }
+  );
+});
+
+document.getElementById("add-rest-btn").addEventListener("click", function() {
+  openModal("쉬는 시간 추가 ☁️",
+    '<div class="mi-row"><input class="mi" id="m-rem" placeholder="☁️" style="width:50px;flex-shrink:0;text-align:center"><input class="mi" id="m-rtime" placeholder="시간대 (예: 13:30 — 14:30)"></div><input class="mi" id="m-rdesc" placeholder="어떻게 쉬나요?">',
+    function() {
+      var time = document.getElementById("m-rtime").value.trim();
+      if (!time) { showToast("시간대를 입력해주세요!"); return; }
+      D.rest.push({em:document.getElementById("m-rem").value.trim() || "☁️", time:time, desc:document.getElementById("m-rdesc").value.trim()});
+      save(); rRest(); closeModal(); showToast("쉬는 시간 추가됐어요! ☁️");
+    }
+  );
+});
+
+document.getElementById("add-ck-btn").addEventListener("click", function() {
+  openModal("준비물 추가 🎒",
+    '<div class="mi-row"><input class="mi" id="m-cem" placeholder="🧴" style="width:50px;flex-shrink:0;text-align:center"><input class="mi" id="m-clabel" placeholder="준비물 이름"></div>',
+    function() {
+      var label = document.getElementById("m-clabel").value.trim();
+      if (!label) { showToast("준비물 이름을 입력해주세요!"); return; }
+      D.checks.push({em:document.getElementById("m-cem").value.trim() || "📦", label:label, done:false});
+      save(); rChecks(); closeModal(); showToast("준비물 추가됐어요! 🎒");
+    }
+  );
+});
+
+document.getElementById("app").addEventListener("click", function(e) {
+  var btn = e.target.closest("[data-type]");
+  if (btn && btn.classList.contains("del-x")) {
+    var type = btn.getAttribute("data-type");
+    var idx = parseInt(btn.getAttribute("data-i"));
+    if (type === "sched") D.sched.splice(idx, 1);
+    else if (type === "food") D.food.splice(idx, 1);
+    else if (type === "move") D.moves.splice(idx, 1);
+    else if (type === "rest") D.rest.splice(idx, 1);
+    else if (type === "check") D.checks.splice(idx, 1);
+    save();
+    if (type === "sched") rTl();
+    else if (type === "food") rFood();
+    else if (type === "move") rMoves();
+    else if (type === "rest") rRest();
+    else if (type === "check") rChecks();
+    showToast("삭제됐어요");
+    return;
+  }
+  var ck = e.target.closest("[data-ck]");
+  if (ck && !e.target.closest("[data-type]")) {
+    var i = parseInt(ck.getAttribute("data-ck"));
+    D.checks[i].done = !D.checks[i].done;
+    save(); rChecks();
+    if (D.checks[i].done) showToast("완료! ✅");
+  }
+});
+
+load();
+rAll();
+</script>
+</body>
+</html>
